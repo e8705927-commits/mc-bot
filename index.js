@@ -1,3 +1,6 @@
+const dns = require('dns');
+dns.setDefaultResultOrder('ipv4first'); // Исправляет ошибку AggregateError в Telegram
+
 const express = require('express');
 const mineflayer = require('mineflayer');
 const TelegramBot = require('node-telegram-bot-api');
@@ -27,14 +30,13 @@ function connectMC() {
     username: MC_USERNAME,
     version: MC_VERSION,
     auth: 'offline',
-    fakeHost: 'go.ghostworld.pw' // Важно для этого сервера!
+    fakeHost: 'go.ghostworld.pw',
+    hideErrors: true // Скрываем лишний спам в логах
   });
 
   mcBot.on('spawn', () => {
     console.log('✅ Бот зашёл на сервер');
-    if (process.env.TG_CHAT_ID) {
-      bot.sendMessage(process.env.TG_CHAT_ID, '✅ Бот подключился к серверу.');
-    }
+    if (process.env.TG_CHAT_ID) bot.sendMessage(process.env.TG_CHAT_ID, '✅ Бот подключился к серверу.');
   });
 
   mcBot.on('kicked', (reason) => {
@@ -53,11 +55,11 @@ function connectMC() {
       reconnectTimeout = setTimeout(() => {
         reconnectTimeout = null;
         connectMC();
-      }, 300000); // Ждем 5 минут перед новым входом!
+      }, 300000); // 5 минут
     }
   });
 
-  mcBot.on('error', (err) => console.error('MC Error:', err));
+  mcBot.on('error', (err) => console.log('Ошибка сети Minecraft:', err.message));
 }
 
 function startAutoCommands(commands, intervalSec) {
@@ -82,20 +84,10 @@ function stopAutoCommands() {
 
 bot.onText(/\/start/, (msg) => {
   process.env.TG_CHAT_ID = msg.chat.id;
-  bot.sendMessage(msg.chat.id,
-    'Привет! Я бот для Minecraft.\n\n' +
-    '/connect — подключиться к серверу\n' +
-    '/disconnect — отключиться\n' +
-    '/setcmds <сек> <команда1,команда2> — авто-команды (пример: /setcmds 60 /heal,/repair all)\n' +
-    '/stopcmds — остановить авто-команды\n' +
-    '/status — статус'
-  );
+  bot.sendMessage(msg.chat.id, 'Привет! Бот запущен.\n/connect — подключиться\n/setcmds 60 /heal,/repair all — авто-команды\n/status — статус');
 });
 
-bot.onText(/\/connect/, () => {
-  if (mcBot) return;
-  connectMC();
-});
+bot.onText(/\/connect/, () => { if (!mcBot) connectMC(); });
 
 bot.onText(/\/disconnect/, () => {
   if (mcBot) { mcBot.quit(); mcBot = null; }
@@ -121,9 +113,7 @@ bot.onText(/\/status/, (msg) => {
     return;
   }
   const p = mcBot.entity.position;
-  bot.sendMessage(msg.chat.id,
-    `📊 Позиция: ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\n` +
-    `❤️ Здоровье: ${mcBot.health}/20\n🍗 Еда: ${mcBot.food}/20`
-  );
+  bot.sendMessage(msg.chat.id, `📊 Позиция: ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\n❤️ Здоровье: ${mcBot.health}/20`);
 });
+
 connectMC();
