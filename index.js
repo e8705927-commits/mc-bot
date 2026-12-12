@@ -9,7 +9,7 @@ const MC_USERNAME = process.env.MC_USERNAME || 'Bot';
 const MC_VERSION = process.env.MC_VERSION || '1.21.1';
 const PORT = process.env.PORT || 10000;
 
-const bot = new TelegramBot(TG_TOKEN, { polling: true });
+const bot = new TelegramBot(TG_TOKEN, { polling: { interval: 300, autoStart: true, params: { timeout: 10 } } });
 let mcBot = null;
 let commandInterval = null;
 let reconnectTimeout = null;
@@ -18,7 +18,7 @@ const app = express();
 app.get('/', (req, res) => res.send('Bot is alive'));
 app.listen(PORT, () => console.log(`Health check on port ${PORT}`));
 
-function connectMC() {
+function connectMC() 
   if (mcBot) return;
   console.log('Подключаюсь к Minecraft...');
   mcBot = mineflayer.createBot({
@@ -36,6 +36,14 @@ function connectMC() {
     }
   });
 
+  mcBot.on('kicked', (reason) => {
+    console.log('❌ Бота выгнали с сервера. Причина:', JSON.stringify(reason));
+  });
+
+  mcBot.on('message', (jsonMsg) => {
+    console.log('💬 Чат сервера:', jsonMsg.toString());
+  });
+
   mcBot.on('end', (reason) => {
     console.log('Бот отключился. Причина:', reason);
     mcBot = null;
@@ -44,7 +52,7 @@ function connectMC() {
       reconnectTimeout = setTimeout(() => {
         reconnectTimeout = null;
         connectMC();
-      }, 10000);
+      }, 30000); // Тут теперь 30 секунд
     }
   });
 
