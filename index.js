@@ -1,5 +1,5 @@
 const dns = require('dns');
-dns.setDefaultResultOrder('ipv4first'); // Исправляет ошибку AggregateError в Telegram
+dns.setDefaultResultOrder('ipv4first');
 
 const express = require('express');
 const mineflayer = require('mineflayer');
@@ -10,6 +10,7 @@ const MC_HOST = process.env.MC_HOST;
 const MC_PORT = parseInt(process.env.MC_PORT || '25565', 10);
 const MC_USERNAME = process.env.MC_USERNAME || 'Bot';
 const MC_VERSION = process.env.MC_VERSION || '1.21.1';
+const MC_PASSWORD = process.env.MC_PASSWORD; 
 const PORT = process.env.PORT || 10000;
 
 const bot = new TelegramBot(TG_TOKEN, { polling: { interval: 300, autoStart: true, params: { timeout: 10 } } });
@@ -31,12 +32,22 @@ function connectMC() {
     version: MC_VERSION,
     auth: 'offline',
     fakeHost: 'go.ghostworld.pw',
-    hideErrors: true // Скрываем лишний спам в логах
+    hideErrors: true
   });
 
   mcBot.on('spawn', () => {
-    console.log('✅ Бот зашёл на сервер');
-    if (process.env.TG_CHAT_ID) bot.sendMessage(process.env.TG_CHAT_ID, '✅ Бот подключился к серверу.');
+    console.log('✅ Бот зашёл на сервер. Пытаюсь авторизоваться...');
+    if (process.env.TG_CHAT_ID) {
+      bot.sendMessage(process.env.TG_CHAT_ID, '✅ Бот зашёл на сервер.');
+    }
+    
+    // --- ВОТ ТУТ БОТ ПИШЕТ /LOGIN ---
+    if (MC_PASSWORD) {
+      setTimeout(() => {
+        mcBot.chat(`/login ${MC_PASSWORD}`);
+        console.log('Отправлена команда /login');
+      }, 2000); // Ждем 2 секунды и пишем пароль
+    }
   });
 
   mcBot.on('kicked', (reason) => {
