@@ -26,11 +26,12 @@ function connectMC() {
     port: MC_PORT,
     username: MC_USERNAME,
     version: MC_VERSION,
-    auth: 'offline'
+    auth: 'offline',
+    fakeHost: 'go.ghostworld.pw' // Важно для этого сервера!
   });
 
   mcBot.on('spawn', () => {
-    console.log('Бот зашёл на сервер');
+    console.log('✅ Бот зашёл на сервер');
     if (process.env.TG_CHAT_ID) {
       bot.sendMessage(process.env.TG_CHAT_ID, '✅ Бот подключился к серверу.');
     }
@@ -52,7 +53,7 @@ function connectMC() {
       reconnectTimeout = setTimeout(() => {
         reconnectTimeout = null;
         connectMC();
-      }, 30000);
+      }, 300000); // Ждем 5 минут перед новым входом!
     }
   });
 
@@ -85,7 +86,7 @@ bot.onText(/\/start/, (msg) => {
     'Привет! Я бот для Minecraft.\n\n' +
     '/connect — подключиться к серверу\n' +
     '/disconnect — отключиться\n' +
-    '/setcmds <сек> <команда1,команда2> — авто-команды\n' +
+    '/setcmds <сек> <команда1,команда2> — авто-команды (пример: /setcmds 60 /heal,/repair all)\n' +
     '/stopcmds — остановить авто-команды\n' +
     '/status — статус'
   );
@@ -125,5 +126,4 @@ bot.onText(/\/status/, (msg) => {
     `❤️ Здоровье: ${mcBot.health}/20\n🍗 Еда: ${mcBot.food}/20`
   );
 });
-
 connectMC();
