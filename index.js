@@ -18,7 +18,7 @@ const app = express();
 app.get('/', (req, res) => res.send('Bot is alive'));
 app.listen(PORT, () => console.log(`Health check on port ${PORT}`));
 
-function connectMC() 
+function connectMC() {
   if (mcBot) return;
   console.log('Подключаюсь к Minecraft...');
   mcBot = mineflayer.createBot({
@@ -52,7 +52,7 @@ function connectMC()
       reconnectTimeout = setTimeout(() => {
         reconnectTimeout = null;
         connectMC();
-      }, 30000); // Тут теперь 30 секунд
+      }, 30000);
     }
   });
 
@@ -87,7 +87,7 @@ bot.onText(/\/start/, (msg) => {
     '/disconnect — отключиться\n' +
     '/setcmds <сек> <команда1,команда2> — авто-команды\n' +
     '/stopcmds — остановить авто-команды\n' +
-    '/status — статус (координаты, здоровье)'
+    '/status — статус'
   );
 });
 
